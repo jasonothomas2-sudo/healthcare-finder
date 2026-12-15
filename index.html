@@ -4,6 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#0a1322">
+<meta name="description" content="Search more than 1,000 healthcare providers across Jamaica by name, town, parish, or service, with quick access to phone and map details.">
+<meta property="og:title" content="JFB Healthcare Finder">
+<meta property="og:description" content="Find healthcare providers across Jamaica by name, town, parish, or service.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://jasonothomas2-sudo.github.io/healthcare-finder/">
 <title>Jason's Healthcare Finder List (JFB)</title>
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-192.png">
@@ -434,7 +439,7 @@
   </div>
   <div class="wa-note">WhatsApp shows only on numbers that look like mobiles. Not every mobile is on WhatsApp.</div>
 </div>
-<main id="list"></main>
+<main id="list" aria-label="Provider search results"></main>
 </div>
 </div>
 
@@ -469,6 +474,7 @@
 
 <script src="data.js?v=7"></script>
 <script src="towns.js"></script>
+<script src="finder-utils.js"></script>
 <script>
 const PHONE_ICON = '<svg viewBox="0 0 24 24"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1A17 17 0 0 1 3 4c0-.6.5-1 1-1h3.5c.6 0 1 .4 1 1 0 1.2.2 2.4.6 3.6.1.4 0 .8-.3 1z"/></svg>';
 const WA_ICON = '<svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 0 0-8.6 15l-1.3 4.7 4.8-1.3A10 10 0 1 0 12 2zm5.8 14.1c-.2.7-1.4 1.3-2 1.4-.5.1-1.2.1-1.9-.1-.4-.1-1-.3-1.7-.6-3-1.3-4.9-4.3-5-4.5-.2-.2-1.2-1.6-1.2-3s.7-2.1 1-2.4c.2-.3.5-.4.7-.4h.5c.2 0 .4 0 .6.5l.8 2c.1.2.1.4 0 .5l-.4.6-.3.3c-.2.2-.3.4-.2.7.2.3.8 1.3 1.7 2.1 1.2 1 2.1 1.4 2.4 1.5.2.1.4.1.6-.1l.7-.9c.2-.3.4-.2.7-.1l2 .9c.2.1.4.2.5.3.1.2.1.7-.1 1.3z"/></svg>';
@@ -562,20 +568,7 @@ const PARISH_CENTERS={
   'Portland':[18.1761,-76.4509],
   'St. Thomas':[17.9700,-76.4332]
 };
-const SEARCH_ALIASES={
-  doctor:['doctor','dr','physician','general practitioner','gp','clinic','medical centre'],
-  gp:['gp','general practitioner','doctor','medical centre'],
-  children:['children','child','paediatrician','pediatrician','kid','kids'],
-  pediatrician:['paediatrician','pediatrician','children','child'],
-  lab:['lab','laboratory','diagnostic','diagnostics','blood test','test'],
-  xray:['xray','x-ray','radiology','imaging','diagnostic','diagnostics'],
-  eye:['eye','optical','ophthalmologist','vision','glasses'],
-  dentist:['dentist','dental','teeth','tooth'],
-  hospital:['hospital','inpatient','outpatient','emergency'],
-  pharmacy:['pharmacy','pharm','rx','drug','medication'],
-  physio:['physio','physiotherapist','physical therapy','rehab','rehabilitation'],
-  gynae:['gynae','gynaecologist','gynecologist','obgyn','women']
-};
+const {norm,searchNeedles,searchGroups,haystack}=window.JFB_FINDER;
 
 /* Build the category quick-chip bar (only families present in the data) */
 const catbarEl=$('#catbar');
@@ -639,17 +632,6 @@ function waEligible(d){
 function mapUrl(d){ return 'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent([d.n,addr(d),d.p,'Jamaica'].filter(Boolean).join(', ')); }
 
 function esc(s){return (s||'').replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));}
-function norm(s){return (s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,' ').trim();}
-function searchNeedles(q){
-  const base=norm(q).split(/\s+/).filter(Boolean);
-  const terms=new Set(base);
-  base.forEach(t=>(SEARCH_ALIASES[t]||[]).forEach(a=>terms.add(norm(a))));
-  return [...terms].filter(Boolean);
-}
-function searchGroups(q){
-  return norm(q).split(/\s+/).filter(Boolean).map(t=>[t,...(SEARCH_ALIASES[t]||[]).map(norm)]);
-}
-function haystack(d){return norm([d.n,d.a1,d.a2,d.c,d.p,d.t,d.ph,d.dial,d.no].join(' '));}
 function matchScore(d,needles){
   if(!needles.length) return 0;
   const name=norm(d.n), type=norm(d.t), city=norm(d.c), parish=norm(d.p), hay=haystack(d);
@@ -767,7 +749,7 @@ function render(reset){
       `<button class="act share" type="button" data-id="${d._id}" aria-label="Share ${esc(d.n)}">${SHARE_ICON}Share</button>`,
       `<button class="act fav${isFav?' on':''}" type="button" data-id="${d._id}" aria-pressed="${isFav}" aria-label="${isFav?'Remove from':'Add to'} favorites">${STAR_ICON}${isFav?'Saved':'Save'}</button>`
     ].join('');
-    return `<div class="card${reset?' in':''}"${delay} data-id="${d._id}">
+    return `<article class="card${reset?' in':''}"${delay} data-id="${d._id}">
         <div class="avatar" aria-hidden="true"><svg viewBox="0 0 24 24">${CAT_ICONS[ck]}</svg></div>
         <div class="body">
           <div class="name">${hi(d.n,qq)}</div>
@@ -776,7 +758,7 @@ function render(reset){
           ${dist?`<div class="distance">${esc(dist)}</div>`:''}
           ${publicNote(d.no)?`<div class="note">${esc(publicNote(d.no))}</div>`:''}
           <div class="actions">${acts}</div>
-        </div>${btn}</div>`;
+        </div>${btn}</article>`;
   }).join('');
   listEl.insertAdjacentHTML('beforeend',html);
   shown+=slice.length;

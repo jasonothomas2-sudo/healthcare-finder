@@ -642,10 +642,18 @@ const FINDER=window.JFB_FINDER||(()=>{
     norm:normalize,
     searchGroups:groups,
     searchNeedles:query=>[...new Set(groups(query).flat())].filter(Boolean),
-    haystack:d=>normalize([d.n,d.a1,d.a2,d.c,d.p,d.t,d.ph,d.dial,d.no].join(' '))
+    haystack:d=>normalize([d.n,d.a1,d.a2,d.c,d.p,d.t,d.ph,d.dial,d.no].join(' ')),
+    matchesSearchGroups:(d,searchGroups)=>{
+      const all=normalize([d.n,d.a1,d.a2,d.c,d.p,d.t,d.ph,d.dial,d.no].join(' '));
+      const identity=normalize([d.n,d.t].join(' '));
+      return searchGroups.every(group=>{
+        const [original,...expanded]=group;
+        return all.includes(original)||expanded.some(alias=>identity.includes(alias));
+      });
+    }
   };
 })();
-const {norm,searchNeedles,searchGroups,haystack}=FINDER;
+const {norm,searchNeedles,searchGroups,haystack,matchesSearchGroups}=FINDER;
 
 /* Build the category quick-chip bar (only families present in the data) */
 const catbarEl=$('#catbar');
@@ -788,8 +796,7 @@ function render(reset){
       if(ft&&d.t!==ft)return false;
       if(needles.length){
         d._score=matchScore(d,needles);
-        const hay=haystack(d);
-        if(d._score<=0||!groups.every(group=>group.some(term=>hay.includes(term))))return false;
+        if(d._score<=0||!matchesSearchGroups(d,groups))return false;
       }else{
         d._score=0;
       }
@@ -829,7 +836,7 @@ function render(reset){
     return `<article class="card${reset?' in':''}"${delay} data-id="${d._id}">
         <div class="avatar" aria-hidden="true"><svg viewBox="0 0 24 24">${CAT_ICONS[ck]}</svg></div>
         <div class="body">
-          <div class="name">${hi(d.n,qq)}</div>
+          <h3 class="name">${hi(d.n,qq)}</h3>
           <div class="typerow"><span class="chip">${esc(d.t||'—')}</span>${pstat?`<span class="badge-soft warn">${esc(pstat)}</span>`:''}</div>
           <div class="addr">${hi(addr(d),qq)}${d.p?` · <span class="parish">${esc(d.p)}</span>`:''}</div>
           ${dist?`<div class="distance">${esc(dist)}</div>`:''}
@@ -857,7 +864,7 @@ function render(reset){
       const favEmpty = favFilter && FAVS.size===0;
       listEl.innerHTML=`<div class="empty">
         <svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/><path d="M8 10.5h5"/></svg>
-        <b>${favEmpty?'No saved providers yet':'No matches found'}</b>${favEmpty?'Tap <b>Save</b> on any listing to keep it here for quick access.':'Try a different town, service, or clear your filters.'}
+        <b>${favEmpty?'No saved providers yet':'No matches found'}</b>${favEmpty?'Tap <b>Save</b> on any listing to keep it here for quick access.':'Check the spelling, try a broader term, or clear your filters.'}
         <br><button type="button" onclick="document.getElementById('clear').click()">${favEmpty?'Browse all providers':'Clear all filters'}</button></div>`;
     }
   }

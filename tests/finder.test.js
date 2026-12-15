@@ -18,11 +18,17 @@ test('multi-word searches keep independent AND groups',()=>{
 test('normalization ignores accents and punctuation',()=>{
   assert.equal(finder.norm('  Savanna-Lá-Mar  '),'savanna la mar');
 });
+test('specialty aliases match provider identity, not incidental address words',()=>{
+  const groups=finder.searchGroups('dermatologist');
+  assert.equal(finder.matchesSearchGroups({n:'Dr. A',t:'Dermatologist',a1:'Medical Centre'},groups),true);
+  assert.equal(finder.matchesSearchGroups({n:'Dr. B',t:'Gynaecologist',a1:'Dermatology Centre'},groups),false);
+});
 test('finder page includes discoverability and accessible result semantics',()=>{
   const html=fs.readFileSync(path.join(__dirname,'../index.html'),'utf8');
   assert.match(html,/<meta name="description"/);
   assert.match(html,/<main id="list"[^>]*aria-label="Provider search results"/);
   assert.match(html,/<article class="card/);
+  assert.match(html,/<h3 class="name">/);
 });
 test('finder page has an inline fallback when the utility asset is unavailable',()=>{
   const html=fs.readFileSync(path.join(__dirname,'../index.html'),'utf8');

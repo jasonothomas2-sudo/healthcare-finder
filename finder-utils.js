@@ -43,5 +43,13 @@
     return norm([provider.n,provider.a1,provider.a2,provider.c,provider.p,
       provider.t,provider.ph,provider.dial,provider.no].join(' '));
   }
-  return {SEARCH_ALIASES,norm,searchGroups,searchNeedles,haystack};
+  function matchesSearchGroups(provider,groups){
+    const all=haystack(provider);
+    const identity=norm([provider.n,provider.t].join(' '));
+    return groups.every(group=>{
+      const [original,...aliases]=group;
+      return all.includes(original)||aliases.some(alias=>identity.includes(alias));
+    });
+  }
+  return {SEARCH_ALIASES,norm,searchGroups,searchNeedles,haystack,matchesSearchGroups};
 });

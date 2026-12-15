@@ -24,3 +24,7 @@ test('finder page includes discoverability and accessible result semantics',()=>
   assert.match(html,/<main id="list"[^>]*aria-label="Provider search results"/);
   assert.match(html,/<article class="card/);
 });
+test('finder page has an inline fallback when the utility asset is unavailable',()=>{
+  const html=fs.readFileSync(path.join(__dirname,'../index.html'),'utf8');
+  assert.match(html,/window\.JFB_FINDER\|\|/);
+});

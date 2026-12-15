@@ -568,7 +568,46 @@ const PARISH_CENTERS={
   'Portland':[18.1761,-76.4509],
   'St. Thomas':[17.9700,-76.4332]
 };
-const {norm,searchNeedles,searchGroups,haystack}=window.JFB_FINDER;
+/* Keep an inline fallback so a delayed CDN/service-worker asset cannot break the finder. */
+const FINDER=window.JFB_FINDER||(()=>{
+  const aliases={
+    doctor:['doctor','dr','physician','general practitioner','gp','clinic','medical centre'],
+    physician:['physician','doctor','dr','general practitioner','gp'],
+    gp:['gp','general practitioner','doctor','medical centre'],
+    children:['children','child','paediatrician','pediatrician','kid','kids'],
+    pediatrician:['paediatrician','pediatrician','children','child'],
+    paediatrician:['paediatrician','pediatrician','children','child'],
+    lab:['lab','laboratory','diagnostic','diagnostics','blood test','test'],
+    xray:['xray','x-ray','radiology','imaging','diagnostic','diagnostics'],
+    eye:['eye','optical','ophthalmologist','vision','glasses'],
+    optometrist:['optometrist','optical','ophthalmologist','eye','vision'],
+    dentist:['dentist','dental','teeth','tooth'],
+    hospital:['hospital','inpatient','outpatient','emergency'],
+    pharmacy:['pharmacy','pharm','rx','drug','medication'],
+    physio:['physio','physiotherapist','physical therapy','rehab','rehabilitation'],
+    gynae:['gynae','gynaecologist','gynecologist','obgyn','women'],
+    gynecologist:['gynaecologist','gynecologist','gynae','obgyn','women'],
+    cardiologist:['cardiologist','cardiology','cardiac','heart'],
+    cardiology:['cardiologist','cardiology','cardiac','heart'],
+    dermatologist:['dermatologist','dermatology','skin'],
+    skin:['skin','dermatologist','dermatology'],
+    ent:['ent','ear nose throat','otorhinolaryngologist'],
+    neurologist:['neurologist','neurology','brain','nerve'],
+    urologist:['urologist','urology'],
+    surgeon:['surgeon','surgery','general surgeon']
+  };
+  const normalize=value=>String(value||'').toLowerCase().normalize('NFD')
+    .replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,' ').trim();
+  const groups=query=>normalize(query).split(/\s+/).filter(Boolean)
+    .map(term=>[...new Set([term,...(aliases[term]||[]).map(normalize)])]);
+  return {
+    norm:normalize,
+    searchGroups:groups,
+    searchNeedles:query=>[...new Set(groups(query).flat())].filter(Boolean),
+    haystack:d=>normalize([d.n,d.a1,d.a2,d.c,d.p,d.t,d.ph,d.dial,d.no].join(' '))
+  };
+})();
+const {norm,searchNeedles,searchGroups,haystack}=FINDER;
 
 /* Build the category quick-chip bar (only families present in the data) */
 const catbarEl=$('#catbar');

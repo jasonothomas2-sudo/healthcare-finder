@@ -185,7 +185,7 @@
   .call:hover{background:var(--green-dark)}
   .call:active{transform:scale(.96)}
   .call svg{width:20px;height:20px;fill:#fff;margin-bottom:4px}
-  .call .lbl{font-size:11.5px;text-transform:uppercase;letter-spacing:.6px;opacity:.9;margin-bottom:1px}
+  .call .lbl{font-size:11.5px;text-transform:uppercase;letter-spacing:.6px;margin-bottom:1px}
   .call .num{font-size:13px;letter-spacing:.2px}
   .call.dead{background:var(--card2);color:var(--muted);pointer-events:none;
     border:1px dashed var(--line);box-shadow:none}
@@ -282,7 +282,7 @@
   .finder-filters .catchip{padding:7px 10px;font-size:12px}
   .finder-filters .controls{padding:18px 0 0;margin:0;border-top:1px solid var(--line);gap:10px}
   .finder-filters select{width:100%;min-height:48px;box-shadow:none}
-  .finder-filters .sourcebar{padding:0;margin:20px 0 0}
+  .finder-results .sourcebar{padding:0;margin:0 0 16px}
   .sourcebar-inner{font-size:11.5px}
   .sourcebar .wa-note{font-size:11.5px}
   .finder-results{min-width:0}
@@ -340,6 +340,15 @@
     .finder-filters .controls select{flex:1 1 140px}
     .finder-workspace{gap:14px}
   }
+  /* Keep instructions in one swipeable row without shrinking touch targets. */
+  @media(max-width:640px){
+    header.hero .steps:not(.hidden){display:flex;flex-wrap:nowrap;overflow-x:auto;padding:4px;gap:8px}
+    header.hero .step,header.hero .steps-dismiss{flex:none;max-width:100%;white-space:normal}
+    header.hero .steps:focus-visible{outline:2px solid white;outline-offset:2px}
+  }
+  @media(prefers-color-scheme:dark){
+    .call{--green:#067647;--green-dark:#05603a}
+  }
 </style>
 </head>
 <body>
@@ -364,7 +373,7 @@
       </div>
     </div>
   </div>
-  <div class="steps" id="steps">
+  <div class="steps" id="steps" role="region" aria-label="How to find a provider" tabindex="0">
     <div class="step"><span class="n">1</span><span class="tx"><b>Search</b> by name, town, or service</span></div>
     <div class="step"><span class="n">2</span><span class="tx"><b>Filter</b> by parish or service type</span></div>
     <div class="step"><span class="n">3</span><span class="tx"><b>Tap the green button</b> to call</span></div>
@@ -413,6 +422,11 @@
   <button id="clear" class="clear" type="button" aria-label="Clear search and filters">&times; Clear</button>
 </div>
 
+</div>
+
+</aside>
+<div class="finder-results">
+<div class="resultsbar" id="count" role="status" aria-live="polite"></div>
 <div class="sourcebar">
   <div class="sourcebar-inner">
     <span><b>Provider source:</b> JFB / Guardian Life listing</span>
@@ -420,11 +434,6 @@
   </div>
   <div class="wa-note">WhatsApp shows only on numbers that look like mobiles. Not every mobile is on WhatsApp.</div>
 </div>
-</div>
-
-</aside>
-<div class="finder-results">
-<div class="resultsbar" id="count" role="status" aria-live="polite"></div>
 <main id="list"></main>
 </div>
 </div>

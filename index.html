@@ -162,8 +162,8 @@
     padding:14px;display:flex;gap:12px;align-items:center;box-shadow:var(--shadow);
     transition:transform .15s ease,box-shadow .15s ease}
   .card:hover{border-color:color-mix(in srgb,var(--cat,var(--cat-def)) 45%,var(--line));box-shadow:var(--shadow-lg)}
-  .card.in{animation:rise .35s ease both}
-  @keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+  .card.in{animation:rise .28s ease both}
+  @keyframes rise{from{transform:translateY(7px)}to{transform:none}}
   .avatar{flex:0 0 auto;width:46px;height:46px;border-radius:13px;align-self:flex-start;
     background:color-mix(in srgb,var(--cat,var(--cat-def)) 13%,transparent);
     display:flex;align-items:center;justify-content:center}
@@ -353,6 +353,44 @@
   }
   @media(prefers-color-scheme:dark){
     .call{--green:#067647;--green-dark:#05603a}
+  }
+
+  /* ---- focused UI refinement ---- */
+  header.hero{padding-top:18px;padding-bottom:18px}
+  header.hero .steps{margin-top:12px}
+  header.hero::after{opacity:.58}
+  .finder-workspace{margin-top:18px;gap:20px}
+  .finder-filters{scrollbar-width:thin;scrollbar-color:var(--line) transparent}
+  .finder-filters .search input{min-height:48px}
+  .finder-results .resultsbar{min-height:36px;padding-bottom:10px}
+  .finder-results .sourcebar{margin-bottom:12px}
+  .sourcebar-inner{padding:8px 11px}
+  .sourcebar .wa-note{margin-top:5px}
+  .card{content-visibility:auto;contain-intrinsic-size:auto 260px}
+  .name{line-height:1.3;text-wrap:balance}
+  .addr{overflow-wrap:anywhere}
+  .actions{gap:6px}
+  .actions .act{flex:1 1 auto;justify-content:center;min-height:40px;padding:8px 10px}
+  .call{min-height:44px}
+  @media(max-width:760px){
+    header.hero{padding:14px 16px}
+    header.hero::after{opacity:.34}
+    header.hero .app-kicker{font-size:9px;margin-bottom:2px}
+    header.hero h1{font-size:clamp(21px,7vw,27px)}
+    header.hero .sub{font-size:12.5px}
+    header.hero .steps{margin-top:9px}
+    .finder-workspace{margin-top:12px;gap:12px;padding:0 10px}
+    .finder-filters{padding:12px;border-radius:16px}
+    .finder-filters .search input{min-height:46px}
+    .finder-results .resultsbar{padding:0 2px 8px;min-height:30px}
+    .sourcebar .wa-note{display:none}
+    .card{padding:14px;border-radius:16px}
+    .avatar{width:42px;height:42px;border-radius:11px}
+    .actions .act{font-size:12.5px;padding:8px;min-height:38px}
+  }
+  @media(max-width:390px){
+    .actions .act{flex:1 1 calc(33.333% - 6px)}
+    .actions .act.wa{flex-basis:100%}
   }
 </style>
 </head>

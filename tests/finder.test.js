@@ -28,3 +28,8 @@ test('finder page has an inline fallback when the utility asset is unavailable',
   const html=fs.readFileSync(path.join(__dirname,'../index.html'),'utf8');
   assert.match(html,/window\.JFB_FINDER\|\|/);
 });
+test('card entrance animation never hides results with opacity',()=>{
+  const html=fs.readFileSync(path.join(__dirname,'../index.html'),'utf8');
+  const rise=html.match(/@keyframes rise\{[^}]+\}/)?.[0]||'';
+  assert.doesNotMatch(rise,/opacity/);
+});

@@ -3,5 +3,10 @@
  * don't produce (e.g. a holiday declared by the Government).
  * For manual changes, use holidays-extra.js instead. */
 window.JFB_HOLIDAY_AUTO = {
-  "add": []
+  "add": [
+    {
+      "date": "2026-05-25",
+      "name": "Labour Day"
+    }
+  ]
 };

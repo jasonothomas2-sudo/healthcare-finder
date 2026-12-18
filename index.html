@@ -5,11 +5,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#0a1322">
 <meta name="description" content="Search more than 1,000 healthcare providers across Jamaica by name, town, parish, or service, with quick access to phone and map details.">
-<meta property="og:title" content="JFB Healthcare Finder">
+<meta property="og:title" content="Healthcare Finder · JFB Tools by Jason Thomas">
 <meta property="og:description" content="Find healthcare providers across Jamaica by name, town, parish, or service.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://jasonothomas2-sudo.github.io/healthcare-finder/">
-<title>Jason's Healthcare Finder List (JFB)</title>
+<title>Healthcare Finder · JFB Tools by Jason Thomas</title>
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-192.png">
 <link rel="icon" type="image/png" href="icon-192.png">
@@ -399,7 +399,7 @@
 <body>
 <nav class="nav" aria-label="JFB tools">
   <div class="nav-inner">
-    <a class="nav-brand" href="./" aria-label="JFB Tools home"><span class="mark" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12.6 2.2c.5 3.3-1.3 5-2.9 6.9C8.2 10.9 7 12.6 7 15a5 5 0 0 0 10 0c0-1.9-.8-3.400-1.8-4.700-.3 1.2-.9 2-1.9 2.6.6-3.500-.2-7.3-.7-10.700z"/></svg></span>JFB Tools <small>by Jay</small></a>
+    <a class="nav-brand" href="./" aria-label="JFB Tools home"><span class="mark" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12.6 2.2c.5 3.3-1.3 5-2.9 6.9C8.2 10.9 7 12.6 7 15a5 5 0 0 0 10 0c0-1.9-.8-3.400-1.8-4.700-.3 1.2-.9 2-1.9 2.6.6-3.500-.2-7.3-.7-10.700z"/></svg></span>JFB Tools <small>by Jason Thomas</small></a>
     <a href="./" class="active" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><path d="M12 8v8M8 12h8"/></svg><span class="lg">Provider Finder</span><span class="sm">Providers</span></a>
     <a href="watch/"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span class="lg">Shift Forecast</span><span class="sm">Shifts</span></a>
     <a href="leave/"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 10h18M9 15l2 2 4-4"/></svg><span class="lg">Leave Calculator</span><span class="sm">Leave</span></a>
@@ -412,7 +412,7 @@
     <div class="brand-id">
       <div class="brandmark" aria-hidden="true">JT</div>
       <div>
-        <div class="app-kicker">JFB Tools by Jay</div>
+        <div class="app-kicker">JFB Tools by Jason Thomas</div>
         <div class="titlerow"><h1>Healthcare Finder</h1><span class="badge">JFB</span></div>
         <div class="sub">Find a health provider in Jamaica · Guardian Life listing</div>
       </div>
@@ -718,7 +718,7 @@ function waEligible(d){
 }
 function mapUrl(d){ return 'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent([d.n,addr(d),d.p,'Jamaica'].filter(Boolean).join(', ')); }
 
-function esc(s){return (s||'').replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 function matchScore(d,needles){
   if(!needles.length) return 0;
   const name=norm(d.n), type=norm(d.t), city=norm(d.c), parish=norm(d.p), hay=haystack(d);
@@ -733,9 +733,15 @@ function matchScore(d,needles){
   }
   return score;
 }
-function hi(s,q){ s=esc(s); if(!q)return s;
-  const rx=new RegExp('('+q.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+')','ig');
-  return s.replace(rx,'<mark>$1</mark>'); }
+/* Highlight each search word on the raw text, escaping every piece afterwards,
+   so a match can never split an HTML entity such as &amp;. */
+function hi(s,q){
+  s=String(s||'');
+  const terms=[...new Set(String(q||'').split(/\s+/).filter(Boolean))].sort((a,b)=>b.length-a.length);
+  if(!terms.length) return esc(s);
+  const rx=new RegExp('('+terms.map(t=>t.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('|')+')','ig');
+  return s.split(rx).map((part,i)=>i%2?`<mark>${esc(part)}</mark>`:esc(part)).join('');
+}
 function addr(d){ return [d.a1,d.a2,d.c].filter(Boolean).join(', '); }
 function kmBetween(a,b){
   const R=6371, toRad=n=>n*Math.PI/180;
@@ -906,21 +912,29 @@ function shareProvider(d,btn){
 let t; qEl.addEventListener('input',()=>{clearTimeout(t);t=setTimeout(()=>render(true),120);});
 parishEl.addEventListener('change',()=>render(true));
 typeEl.addEventListener('change',()=>render(true));
-sortEl.addEventListener('change',()=>render(true));
-nearEl.addEventListener('click',()=>{
-  if(userLoc){
-    userLoc=null;
-    nearEl.classList.remove('on');
-    nearEl.setAttribute('aria-pressed','false');
-    if(sortEl.value==='distance')sortEl.value='default';
-    render(true);
-    return;
-  }
-  if(!navigator.geolocation){
-    nearEl.textContent='Location unavailable';
-    setTimeout(()=>{nearEl.innerHTML='<span aria-hidden="true">⌖</span> Near me';},1800);
-    return;
-  }
+sortEl.addEventListener('change',()=>{
+  /* "Nearest first" needs a location: ask for it instead of silently ignoring the choice */
+  if(sortEl.value==='distance'&&!userLoc){ requestLocation(); return; }
+  render(true);
+});
+nearEl.addEventListener('click',()=>{ if(userLoc) clearLocation(); else requestLocation(); });
+function resetNearLabel(){ nearEl.innerHTML='<span aria-hidden="true">⌖</span> Near me'; }
+function clearLocation(){
+  userLoc=null;
+  nearEl.classList.remove('on');
+  nearEl.setAttribute('aria-pressed','false');
+  if(sortEl.value==='distance')sortEl.value='default';
+  render(true);
+}
+/* On failure, show why and drop back from "Nearest first" so the list still makes sense */
+function locationFailed(msg){
+  nearEl.classList.remove('busy');
+  nearEl.textContent=msg;
+  if(sortEl.value==='distance'){ sortEl.value='default'; render(true); }
+  setTimeout(resetNearLabel,1800);
+}
+function requestLocation(){
+  if(!navigator.geolocation){ locationFailed('Location unavailable'); return; }
   nearEl.classList.add('busy');
   nearEl.textContent='Finding you...';
   navigator.geolocation.getCurrentPosition(pos=>{
@@ -929,14 +943,10 @@ nearEl.addEventListener('click',()=>{
     nearEl.classList.remove('busy');
     nearEl.classList.add('on');
     nearEl.setAttribute('aria-pressed','true');
-    nearEl.innerHTML='<span aria-hidden="true">⌖</span> Near me';
+    resetNearLabel();
     render(true);
-  },()=>{
-    nearEl.classList.remove('busy');
-    nearEl.textContent='Location blocked';
-    setTimeout(()=>{nearEl.innerHTML='<span aria-hidden="true">⌖</span> Near me';},1800);
-  },{enableHighAccuracy:false,timeout:8000,maximumAge:300000});
-});
+  },()=>locationFailed('Location blocked'),{enableHighAccuracy:false,timeout:8000,maximumAge:300000});
+}
 clearEl.addEventListener('click',()=>{
   qEl.value=''; parishEl.value=''; typeEl.value=''; sortEl.value='default';
   catFilter=''; subFilter=''; favFilter=false; userLoc=null; nearEl.classList.remove('on'); nearEl.setAttribute('aria-pressed','false'); renderCatbar();
@@ -997,6 +1007,6 @@ restoreState();
 renderCatbar();
 render(true);
 </script>
-<script src="theme.js?v=2" defer></script>
+<script src="theme.js?v=3" defer></script>
 </body>
 </html>
